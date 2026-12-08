@@ -402,7 +402,9 @@ in between (4 turns without an answer were too few: pictures come at most every 
 text rests above the bitmap. Now `CCP_HOST_MISSES` 16, and every redraw also clears the 16 rows
 above the bitmap (a pointer image from 256 zero bytes in flash). Switching from a picture (Timbre) to a text
 parameter (Octave) and back: the picture kept being redrawn over the text popup for up to 2 s; now
-display text stops the picture (`lkg_stop`), the next picture opens the popup again. To check on the device: does the bitmap appear, where does the
+display text stops the picture (`lkg_stop`), the next picture opens the popup again. With eps~ (2026-12-08): one picture kept up (filter page, turning encoders) went
+black after about 30 s, until a text popup came in between; the gfx popup was opened only once. Now a
+show opens the popup again when it was opened more than `LKG_REOPEN_MS` (5 s) ago. To check on the device. To check on the device: does the bitmap appear, where does the
 popup title sit, does it flicker, how fast is `gfx_test.py env`.
 
 ## Patches

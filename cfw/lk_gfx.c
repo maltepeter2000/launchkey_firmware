@@ -29,7 +29,7 @@ static uint32_t now_cyc(void)
     }
     return DWT_CYC;
 }
-static uint32_t shown_until, next_draw, n_poll;
+static uint32_t shown_until, next_draw, opened, n_poll;
 static uint16_t n_draw, n_busy;           /* diagnostics (06) */
 static uint8_t variant;                   /* 07: how to draw, see draw() */
 #endif
@@ -140,7 +140,11 @@ int lkg_sysex(const uint8_t *msg, uint32_t len)
          * text change redraws it over the bitmap); later shows only keep it up. The host draws
          * its own text into the bitmap. */
         const uint32_t now = now_cyc();
-        if (!active) {
+        /* a picture kept up for long: the popup is opened again now and then (hardware test
+         * 2026-12-08: after about 30 s of one picture the display went black; a text popup in
+         * between, which opens the popup each time, brought it back) */
+        if (!active || (int32_t)(now - opened) >= (int32_t)LKG_MS(LKG_REOPEN_MS)) {
+            opened = now;
             ui_popup_begin();
             disp_set_screen(1, 0);
             disp_text(1, 0, "");

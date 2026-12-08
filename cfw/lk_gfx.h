@@ -19,6 +19,7 @@
 #define LKG_TOP      2                   /* first display page of the bitmap */
 #define LKG_SHOW_MS  2000                /* shown this long after the last show */
 #define LKG_REDRAW_MS 100                /* drawn again this often while shown (over popup redraws) */
+#define LKG_REOPEN_MS 5000               /* a picture shown longer: open the popup again (else black after ~30 s) */
 
 /* 1 when msg (F0 .. F7) was a graphics message (handled), 0 otherwise. */
 int lkg_sysex(const uint8_t *msg, uint32_t len);
