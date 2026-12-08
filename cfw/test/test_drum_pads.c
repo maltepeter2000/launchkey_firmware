@@ -9,7 +9,7 @@ static int failures, checks;
     printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while (0)
 
 uint32_t g_ctl_param[256];
-static uint32_t pad_mode;
+static uint32_t pad_mode, shift;
 
 /* LED override and MIDI out stubs */
 static uint32_t led_rgb[16], led_mode[16], led_calls;
@@ -30,8 +30,8 @@ static void leds_reset(void)
 
 void confsys_get_param(uint32_t group, uint32_t id, fw_param_t *out)
 {
-    CHECK(group == FW_GROUP_FEATURE && id == 0x1D);
-    out->value = pad_mode;
+    CHECK(group == FW_GROUP_FEATURE && (id == 0x1D || id == 0x3F));
+    out->value = id == 0x1D ? pad_mode : shift;
     out->flags = 0;
 }
 
@@ -133,6 +133,23 @@ int main(void)
     drum_pads_poll();
     CHECK(led_calls == 0);
     CHECK(drum_pads_midi_rx(0x99, 36, 7) == 0);
+
+    /* Shift let go in Drum: the overlay cleared the override layer, ask the host again (CC 3) */
+    pad_mode = 1;
+    drum_pads_poll();
+    sent_count = 0;
+    shift = 127;
+    drum_pads_poll();
+    CHECK(sent_count == 0);
+    shift = 0;
+    drum_pads_poll();
+    CHECK(sent_count == 1 && sent[0] == 0xB9 && sent[1] == 3 && sent[2] == 127);
+    drum_pads_poll();
+    CHECK(sent_count == 1);
+    pad_mode = 5;                                       /* not in Drum: no request */
+    drum_pads_poll();
+    shift = 127; drum_pads_poll(); shift = 0; drum_pads_poll();
+    CHECK(sent_count == 1);
 
     printf("test_drum_pads: %d checks, %d failures\n", checks, failures);
     return failures != 0;
