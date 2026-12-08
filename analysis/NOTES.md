@@ -171,6 +171,10 @@
   type; type 2 looks like a plain CC 0..127, see 0x0801C7F6), `ctl_map_get(id)` @0x0801E1AA,
   `ctl_map_set(id, map)` @0x0801E1B8. Static analysis only: the value of an encoder seems to be kept per
   physical control, not per page (0x08015BBE rescales it when a mapping changes).
+- **Shift + up / down** (cfw, Custom 1, 2026-12-07): `ccp_io_event` takes the raw ids 0x24 / 0x25 on press
+  while Shift is down (TM_CONSUME, so the stock page handler never sees them) and sends CC 102 (0x24, next)
+  / 103 (0x25, previous) = 127 on channel 16 on the MIDI port, the track CCs eps~ (epsp) listens to; the
+  release is consumed too, also when Shift was let go first. Not yet tested on hardware.
 - **cfw CC pages** (`cfw/cc_pages.c`, Custom 1 only): hooks replace enc_page_count (11 pages), the enc_set_page
   call and the ui_show_enc_page call in the handler; encoder turns are taken in the relin dispatchers (after
   the Turing Machine mode) and sent with `midi_send3` on the **Keys Channel** (feature 0x64) as the CC of

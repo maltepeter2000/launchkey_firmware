@@ -21,6 +21,10 @@
  *                      again, so the instrument still answers. Another keys channel, or
  *                      CCP_HOST_MISSES turns in a row without an answer (Pd closed), = back
  *                      to the CC display until display text comes again.
+ *   Shift + up / down  track select for epsp (eps~ in Pd): Shift + down = next track, CC 102,
+ *                      Shift + up = previous track, CC 103, value 127 on channel 16 (the
+ *                      Novation DAW track CCs, on the MIDI port, where eps~ listens). The
+ *                      buttons are taken from the stock firmware from press to release.
  *   up / down buttons  previous / next page, handled by the stock firmware as before. Three
  *                      hooks (cfw/hooks.txt) widen it: cfw_enc_page_count reports CCP_PAGES
  *                      pages for Custom 1 (button LEDs and limits follow), cfw_enc_set_page
@@ -48,6 +52,11 @@
 #define FEAT_SHIFT        0x3F
 #define FEAT_KEYS_CHANNEL 0x64        /* 0-based */
 #define MIDI_PORT         1           /* g_app_ports[1] = USB MIDI port (+ DIN via link) */
+#define BTN_ENC_DOWN      0x24        /* the up / down buttons next to the encoders */
+#define BTN_ENC_UP        0x25
+#define TRACK_CHANNEL     15          /* channel 16, 0-based */
+#define TRACK_NEXT_CC     102
+#define TRACK_PREV_CC     103
 
 /* The pages of the Pd controller layer; 0 = no CC at this place. */
 static const uint8_t page_cc[CCP_PAGES][ENC_COUNT] = {
@@ -70,6 +79,7 @@ static uint8_t host_miss;             /* turns sent since the last display text 
 static uint32_t channel(void);
 static uint8_t owned;                 /* encoders whose current touch belongs to this mode */
 static uint8_t last_ch;               /* channel + 1 of the last CC sent, 0 = none yet */
+static uint8_t track_btn;             /* bit 0 down, bit 1 up: pressed with Shift, ours till release */
 
 /* ---- helpers ---- */
 
@@ -213,6 +223,22 @@ static void show_value(uint32_t pg, uint32_t enc, uint32_t ch)
  * encoder module still gets the raw events (it produces the turn events). */
 int ccp_io_event(int list, uint32_t id)
 {
+    if (id == BTN_ENC_DOWN || id == BTN_ENC_UP) {    /* Shift + up / down: track select */
+        uint8_t bit = id == BTN_ENC_DOWN ? 1 : 2;
+        if (list == 0 && active() && shift_down()) {
+            track_btn |= bit;
+            midi_port_t *port = g_app_ports[MIDI_PORT];
+            if (port)
+                midi_send3(port, 0xB0 | TRACK_CHANNEL, id == BTN_ENC_DOWN ? TRACK_NEXT_CC : TRACK_PREV_CC, 127);
+            return TM_CONSUME;
+        }
+        if (track_btn & bit) {
+            if (list == 2)
+                track_btn &= (uint8_t)~bit;
+            return TM_CONSUME;
+        }
+        return TM_PASS;
+    }
     if (id < ENC_FIRST || id >= ENC_FIRST + ENC_COUNT)
         return TM_PASS;
     uint8_t bit = (uint8_t)(1u << (id - ENC_FIRST));

@@ -252,6 +252,9 @@ Left out are the numbers with a fixed meaning: 32 and 38 (bank / data LSB), 64â€
 - **Sync request:** the first turn after power-on or after changing the keys channel first sends
   **CC 3 = 127** on that channel; the Pd layer answers with all its values.
 - **Every page remembers its eight values** (RAM only).
+- **Shift + up / down = track select** (for epsp, the performance version of eps~): Shift + down
+  sends CC 102 = 127 (next track), Shift + up CC 103 = 127 (previous track), both on **channel
+  16** on the MIDI port. Up / down without Shift still change the page.
 - The assignments made for Custom 1 in Novation Components are not used while this firmware is
   installed. Custom 2â€“4 and all other encoder modes work as before (2 pages).
 - Pages, sync CC and step size are at the top of `cfw/cc_pages.c`.

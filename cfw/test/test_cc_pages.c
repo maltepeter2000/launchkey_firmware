@@ -250,6 +250,29 @@ int main(void)
     CHECK(ccp_io_event(2, ENC(1)) == TM_ENC_ONLY && ccp_io_event(3, ENC(1)) == TM_PASS);
     CHECK(ccp_io_event(1, ENC(8)) == TM_ENC_ONLY);
 
+    /* Shift + up / down in Custom 1: track select CC 102 (down, next) / 103 (up, previous) = 127
+     * on channel 16, the buttons ours from press to release; without Shift or in other layouts
+     * the stock page handling gets them */
+    {
+        int sent = n_sent;
+        g_enc_layout = 6;
+        shift = 0;
+        CHECK(ccp_io_event(0, 0x24) == TM_PASS && ccp_io_event(2, 0x24) == TM_PASS && n_sent == sent);
+        shift = 127;
+        CHECK(ccp_io_event(0, 0x24) == TM_CONSUME);
+        CHECK(n_sent == sent + 1 && sent_status == 0xBF && sent_d1 == 102 && sent_d2 == 127 && sent_port == g_app_ports[1]);
+        shift = 0;                                  /* Shift let go first: the release is still ours */
+        CHECK(ccp_io_event(2, 0x24) == TM_CONSUME);
+        CHECK(ccp_io_event(2, 0x24) == TM_PASS);
+        shift = 127;
+        CHECK(ccp_io_event(0, 0x25) == TM_CONSUME && sent_d1 == 103 && n_sent == sent + 2);
+        CHECK(ccp_io_event(2, 0x25) == TM_CONSUME);
+        g_enc_layout = 7;
+        CHECK(ccp_io_event(0, 0x25) == TM_PASS && ccp_io_event(2, 0x25) == TM_PASS && n_sent == sent + 2);
+        shift = 0;
+        g_enc_layout = 6;
+    }
+
     printf("cc_pages: %d checks, %d failures\n", checks, failures);
     return failures != 0;
 }
