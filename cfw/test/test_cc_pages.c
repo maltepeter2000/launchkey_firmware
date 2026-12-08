@@ -37,6 +37,7 @@ void enc_assign_refresh(void) { n_refresh++; }
 void ui_show_enc_page(uint32_t page) { n_stock_popup++; stock_popup_page = page; }
 void ui_refresh_nav_leds(void) { n_nav_leds++; }
 void ui_popup_begin(void) { n_popup_begin++; }
+void ui_display_sleep(uint32_t a) { (void)a; }
 void disp_set_screen(uint32_t screen, uint32_t template_id) { CHECK(screen == 1 && template_id == 0); }
 void disp_text(uint32_t screen, uint32_t f, const char *str)
 {

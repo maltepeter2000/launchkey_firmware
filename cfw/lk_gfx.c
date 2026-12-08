@@ -152,6 +152,7 @@ int lkg_sysex(const uint8_t *msg, uint32_t len)
             next_draw = now + LKG_MS(20); /* after the popup has drawn its fields */
         }
         shown_until = now + LKG_MS(LKG_SHOW_MS);
+        ui_display_sleep(0);              /* a picture keeps the display awake (black after ~30 s) */
 #endif
         active = 1;
         return 1;

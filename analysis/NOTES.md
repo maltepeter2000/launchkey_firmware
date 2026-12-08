@@ -404,7 +404,14 @@ above the bitmap (a pointer image from 256 zero bytes in flash). Switching from 
 parameter (Octave) and back: the picture kept being redrawn over the text popup for up to 2 s; now
 display text stops the picture (`lkg_stop`), the next picture opens the popup again. With eps~ (2026-12-08): one picture kept up (filter page, turning encoders) went
 black after about 30 s, until a text popup came in between; the gfx popup was opened only once. Now a
-show opens the popup again when it was opened more than `LKG_REOPEN_MS` (5 s) ago. To check on the device. To check on the device: does the bitmap appear, where does the
+show opens the popup again when it was opened more than `LKG_REOPEN_MS` (5 s) ago. To check on the device. Did not
+help, neither did the host resending the whole bitmap every 4 s; Shift or the menu button brought it back.
+The stock UI sleep: `ui_display_sleep(state)` @0x080163C8 stores the state at 0x2000F513 and sets the display
+on flag (0x2000035C + 8 = !state, read by the renderer at 0x0801277A); called with 0 on the press of button
+0x19 (Shift) and 0x1A, with 1 when the countdown at 0x2000F3CC + 8 (set to 2000 ms on a 0x1A press) runs out
+(UI tick 0x08016732). What puts it to sleep after ~30 s is not found yet. cfw now calls `ui_display_sleep(0)`
+on every graphics show and on every encoder turn taken by the CC pages. Feature param 0x71 = popup time
+((v + 10) * 100 ms at 0x20000374, setter 0x080187B6). To check on the device. To check on the device: does the bitmap appear, where does the
 popup title sit, does it flicker, how fast is `gfx_test.py env`.
 
 ## Patches

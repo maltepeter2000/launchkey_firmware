@@ -259,6 +259,7 @@ int ccp_enc_event(int list, uint32_t id, int32_t delta)
         return 0;
     if (list != 0)
         return 1;
+    ui_display_sleep(0);                /* the stock UI never sees this turn: keep the display awake */
     uint32_t pg = page(), enc = id - ENC_FIRST, ch = channel();
     uint32_t cc = page_cc[pg][enc];
     int v = value[pg][enc] + delta * CCP_STEP;

@@ -56,6 +56,10 @@ void confstore_mark_dirty(uint32_t key);
 void disp_set_screen(uint32_t screen, uint32_t template_id);
 void disp_text(uint32_t screen, uint32_t field, const char *str);
 void ui_popup_begin(void);
+/* Display sleep (0x080163C8): 0 = awake (what Shift and the menu button do on press), 1 = asleep.
+ * Stores the state at 0x2000F513 and sets the display's on flag (0x2000035C + 8, read by the
+ * renderer 0x0801277A). Input that cfw takes never reaches the stock UI, so cfw wakes it itself. */
+void ui_display_sleep(uint32_t asleep);
 
 /* Display list (see NOTES "Graphics on the display"): the writer context (*0x2000F4F4) and the
  * pointer image: width x pages bytes from ptr (SSD1306 pages, LSB top) at x, y (y a multiple of 8).
