@@ -4,6 +4,7 @@
 #include "fw_api.h"
 
 #define FEAT_PAD_MODE   0x1D    /* pad layout index (layout_select) */
+#define FEAT_SHIFT      0x3F    /* Shift held: 127 */
 #define PAD_MODE_DRUM   1       /* ui_layout_name: pad layout 1 = string 0xCA "Drum" */
 #define N_PADS          16      /* control ids 0..7 top row, 8..15 bottom row */
 #define MIDI_PORT       1       /* g_app_ports[1] = USB MIDI port */
@@ -34,6 +35,7 @@ static const uint32_t palette[16] = {
 
 static uint16_t owned;          /* pads with an LED override from the host */
 static uint8_t in_drum;         /* pad mode Drum seen by the last poll */
+static uint8_t shift_was;       /* Shift held at the last poll */
 
 uint32_t drum_pads_color(uint32_t index)
 {
@@ -104,6 +106,17 @@ void drum_pads_poll(void)
     confsys_get_param(FW_GROUP_FEATURE, FEAT_PAD_MODE, &p);
     drum_pads_apply(p.value, g_ctl_param);
     uint8_t drum = p.value == PAD_MODE_DRUM;
+    fw_param_t sh;
+    confsys_get_param(FW_GROUP_FEATURE, FEAT_SHIFT, &sh);
+    uint8_t shift = sh.value != 0;
+    if (shift_was && !shift && drum && in_drum) {
+        /* the Shift overlay drew on the LED override layer and cleared it: the host's pad colours
+         * are gone, ask for them again (as on entering Drum) */
+        int ch = pad_channel();
+        if (ch >= 0)
+            midi_send3(g_app_ports[MIDI_PORT], 0xB0u | (uint32_t)ch, DRUM_PADS_SYNC_CC, 127);
+    }
+    shift_was = shift;
     if (drum == in_drum)
         return;
     in_drum = drum;

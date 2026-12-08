@@ -312,7 +312,9 @@ Static analysis for the step sequencer; nothing in this section is confirmed on 
   colour 0..15 = palette in flash, 16..31 = same at 1/4; mode 0 static, 1 flash, 2 pulse, 3 = static.
   Velocity 0 / note off = `LED_RELEASE`. A 16-bit mask remembers the overridden pads; leaving Drum releases
   them, entering Drum sends CC 3 = 127 on the Drums Channel (`midi_send3(g_app_ports[1], ...)`) as an LED
-  refresh request. `drum_pads_poll` runs first in `cfw_poll` so its release cannot undo the pads a Custom
+  refresh request, and so does letting go of Shift in Drum (the Shift overlay draws on the LED override
+  layer and clears it: without this the pads went back to the stock blue, seen on hardware 2026-12-08).
+  `drum_pads_poll` runs first in `cfw_poll` so its release cannot undo the pads a Custom
   mode draws on the same pass. RAM: 3 bytes, fitted into alignment padding (total stays 964). Host-tested
   (`test_drum_pads`), not yet tested on hardware.
 

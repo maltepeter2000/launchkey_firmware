@@ -52,8 +52,9 @@ Velocity 0 (or a note off) gives the pad back to the normal LED. Colours:
 16–31 are the same colours dimmed (16 + n = colour n at a sixteenth of the brightness). Example: velocity 7 = blue,
 39 (7 + 32) = flashing blue, 0 = normal again.
 
-When you switch to pad mode Drum, the Launchkey sends **CC 3 = 127** on the Drums Channel, so the host can
-send its pad colours again; when you leave Drum, all pads go back to normal.
+When you switch to pad mode Drum, and when you let go of Shift in Drum (the Shift overlay clears the
+colours), the Launchkey sends **CC 3 = 127** on the Drums Channel, so the host can send its pad colours
+again; when you leave Drum, all pads go back to normal.
 
 > **Not yet tested on hardware.**
 
