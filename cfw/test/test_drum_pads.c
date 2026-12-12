@@ -79,8 +79,11 @@ int main(void)
     CHECK(drum_pads_color(0) == 0x000000);
     CHECK(drum_pads_color(1) == 0xFFFFFF);
     CHECK(drum_pads_color(7) == 0x0040FF);
-    CHECK(drum_pads_color(17) == 0x0F0F0F);           /* dim white */
-    CHECK(drum_pads_color(16 + 2) == 0x0F0000);       /* dim red */
+    CHECK(drum_pads_color(17) == 0x0F0F0F);           /* dim white: a sixteenth */
+    CHECK(drum_pads_color(16 + 4) == 0x0F0C00);       /* dim yellow: a sixteenth */
+    CHECK(drum_pads_color(16 + 2) == 0x3F0000);       /* dim red: a quarter (dark colour) */
+    CHECK(drum_pads_color(16 + 8) == 0x20003F);       /* dim purple: a quarter */
+    CHECK(drum_pads_color(16 + 14) == 0x00141F);      /* dim sky: an eighth */
 
     /* pad LEDs: leave drum mode first so the next poll is an entry */
     static int port;
