@@ -40,8 +40,15 @@ static uint8_t shift_was;       /* Shift held at the last poll */
 uint32_t drum_pads_color(uint32_t index)
 {
     uint32_t rgb = palette[index & 15];
-    if (index & 16)             /* dimmed: a sixteenth (a quarter looked nearly as bright as on) */
-        rgb = (rgb >> 4) & 0x0F0F0F;
+    if (index & 16) {           /* dimmed: by how bright the colour looks. A sixteenth of the bright
+                                   ones (a quarter looked nearly as bright as on); the dark ones (red,
+                                   blue, purple) vanished at a sixteenth: an eighth or a quarter */
+        uint32_t r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        uint32_t y = (77 * r + 150 * g + 29 * b) >> 8;   /* luma 0..255 */
+        uint32_t sh = y >= 140 ? 4 : y >= 90 ? 3 : 2;
+        uint32_t m = 0xFF >> sh;
+        rgb = (((r >> sh) & m) << 16) | (((g >> sh) & m) << 8) | ((b >> sh) & m);
+    }
     return rgb;
 }
 
